@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.PmpRelationDeviceMapper">
+
+    <resultMap type="com.ruoyi.pmp.domain.PmpRelationDevice" id="PmpRelationDeviceMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="createId" column="create_id" jdbcType="INTEGER"/>
+        <result property="projectId" column="project_id" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="deviceId" column="device_id" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!--查询单个-->
+    <select id="queryById" resultMap="PmpRelationDeviceMap">
+        select
+id, create_id, project_id, create_time, device_id
+        from pmp_relation_device
+        where id = #{id}
+    </select>
+
+    <!--查询指定行数据-->
+    <select id="queryAllByLimit" resultMap="PmpRelationDeviceMap">
+        select
+id, create_id, project_id, create_time, device_id
+        from pmp_relation_device
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="createId != null">
+                and create_id = #{createId}
+            </if>
+            <if test="projectId != null">
+                and project_id = #{projectId}
+            </if>
+            <if test="createTime != null">
+                and create_time = #{createTime}
+            </if>
+
+            <if test="deviceId != null">
+                and device_id = #{deviceId}
+            </if>
+        </where>
+        limit #{pageable.offset}, #{pageable.pageSize}
+    </select>
+
+    <!--统计总行数-->
+    <select id="count" resultType="java.lang.Long">
+        select count(1)
+        from pmp_relation_device
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="createId != null">
+                and create_id = #{createId}
+            </if>
+            <if test="projectId != null">
+                and project_id = #{projectId}
+            </if>
+            <if test="createTime != null">
+                and create_time = #{createTime}
+            </if>
+
+            <if test="deviceId != null">
+                and device_id = #{deviceId}
+            </if>
+        </where>
+    </select>
+<!--         select *
+        from device left join pmp_relation_device on pmp_relation_device.device_id = device.id where pmp_relation_device.project_id = #{projectId};-->
+    <select id="queryByProjectId" resultMap="com.ruoyi.pmp.mapper.DeviceMapper.deviceVo" parameterType="java.lang.Long">
+
+            select d.id,d.name,d.category,d.create_time,d.update_time,d.performance_parameter,d.initial_parameter,d.files,d.code,d.specification_files,d.installation_picture,
+                   pmp.create_id,pmp.project_id,pmp.device_id,
+                   case  WHEN da.device_address is not null  then da.device_address
+                         when  da.device_address is  null and d.address is not  null then d.address
+                         WHEN da.device_address is  null and d.address is null then '位置未知'
+                       end as address
+            from device d
+                     left join pmp_relation_device pmp on pmp.device_id = d.id
+                     left join device_address da on da.device_code = d.code
+            where pmp.project_id = #{projectId};
+    </select>
+
+    <!--新增所有列-->
+    <insert id="insert" >
+        insert into pmp_relation_device(id, create_id, project_id, create_time, device_id)
+        values (#{id}, #{createId}, #{projectId}, #{createTime}, #{deviceId})
+    </insert>
+
+    <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into pmp_relation_device(create_id, project_id, create_time, device_id)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+        (#{entity.createId}, #{entity.projectId}, #{entity.createTime}, #{entity.deviceId})
+        </foreach>
+    </insert>
+
+    <insert id="insertOrUpdateBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into pmp_relation_device(create_id, project_id, create_time, device_id)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.createId}, #{entity.projectId}, #{entity.createTime}, #{entity.deviceId})
+        </foreach>
+        on duplicate key update
+create_id = values(create_id),
+project_id = values(project_id),
+create_time = values(create_time),
+device_id = values(device_id)
+    </insert>
+
+    <!--通过主键修改数据-->
+    <update id="update">
+        update pmp_relation_device
+        <set>
+            <if test="createId != null">
+                create_id = #{createId},
+            </if>
+            <if test="projectId != null">
+                project_id = #{projectId},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+
+            <if test="deviceId != null">
+                device_id = #{deviceId},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from pmp_relation_device where id = #{id}
+    </delete>
+    <delete id="deleteByProjectId" parameterType="java.lang.Long">
+        delete from pmp_relation_device where project_id = #{projectId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.GreenCompareMapper">
+    
+    <resultMap type="GreenCompare" id="GreenCompareResult">
+        <result property="id"    column="id"    />
+        <result property="beforeFreeze"    column="before_freeze"    />
+        <result property="afterFreeze"    column="after_freeze"    />
+        <result property="beforeWaterTemperature"    column="before_water_temperature"    />
+        <result property="afterWaterTemperature"    column="after_water_temperature"    />
+        <result property="beforeWind"    column="before_wind"    />
+        <result property="afterWind"    column="after_wind"    />
+        <result property="beforeNewWind"    column="before_new_wind"    />
+        <result property="afterNewWind"    column="after_new_wind"    />
+        <result property="beforePower"    column="before_power"    />
+        <result property="afterPower"    column="after_power"    />
+        <result property="beforeCarbon"    column="before_carbon"    />
+        <result property="afterCarbon"    column="after_carbon"    />
+        <result property="controlValve"    column="control_valve"    />
+        <result property="heater"    column="heater"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="projectName"    column="project_name"    />
+        <result property="beforeControlValue" column="before_control_value"/>
+    </resultMap>
+
+    <sql id="selectGreenCompareVo">
+        select id, before_freeze, after_freeze, before_water_temperature, after_water_temperature, before_wind,
+               after_wind, before_new_wind, after_new_wind, before_power, after_power, before_carbon,
+               after_carbon, control_valve, heater, project_id, project_name ,before_control_value from green_compare
+    </sql>
+
+    <select id="selectGreenCompareList" parameterType="GreenCompare" resultMap="GreenCompareResult">
+        <include refid="selectGreenCompareVo"/>
+        <where>  
+            <if test="beforeFreeze != null "> and before_freeze = #{beforeFreeze}</if>
+            <if test="afterFreeze != null "> and after_freeze = #{afterFreeze}</if>
+            <if test="beforeWaterTemperature != null "> and before_water_temperature = #{beforeWaterTemperature}</if>
+            <if test="afterWaterTemperature != null "> and after_water_temperature = #{afterWaterTemperature}</if>
+            <if test="beforeWind != null "> and before_wind = #{beforeWind}</if>
+            <if test="afterWind != null "> and after_wind = #{afterWind}</if>
+            <if test="beforeNewWind != null "> and before_new_wind = #{beforeNewWind}</if>
+            <if test="afterNewWind != null "> and after_new_wind = #{afterNewWind}</if>
+            <if test="beforePower != null "> and before_power = #{beforePower}</if>
+            <if test="afterPower != null "> and after_power = #{afterPower}</if>
+            <if test="beforeCarbon != null "> and before_carbon = #{beforeCarbon}</if>
+            <if test="afterCarbon != null "> and after_carbon = #{afterCarbon}</if>
+            <if test="controlValve != null "> and control_valve = #{controlValve}</if>
+            <if test="heater != null "> and heater = #{heater}</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat(concat('%', #{projectName}), '%')</if>
+        </where>
+        order by id asc
+    </select>
+    
+    <select id="selectGreenCompareById" parameterType="Long" resultMap="GreenCompareResult">
+        <include refid="selectGreenCompareVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertGreenCompare" parameterType="GreenCompare">
+        insert into green_compare
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="beforeFreeze != null">before_freeze,</if>
+            <if test="afterFreeze != null">after_freeze,</if>
+            <if test="beforeWaterTemperature != null">before_water_temperature,</if>
+            <if test="afterWaterTemperature != null">after_water_temperature,</if>
+            <if test="beforeWind != null">before_wind,</if>
+            <if test="afterWind != null">after_wind,</if>
+            <if test="beforeNewWind != null">before_new_wind,</if>
+            <if test="afterNewWind != null">after_new_wind,</if>
+            <if test="beforePower != null">before_power,</if>
+            <if test="afterPower != null">after_power,</if>
+            <if test="beforeCarbon != null">before_carbon,</if>
+            <if test="afterCarbon != null">after_carbon,</if>
+            <if test="controlValve != null">control_valve,</if>
+            <if test="heater != null">heater,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="projectName != null">project_name,</if>
+            <if test="beforeControlValue !=null">before_control_value,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="beforeFreeze != null">#{beforeFreeze},</if>
+            <if test="afterFreeze != null">#{afterFreeze},</if>
+            <if test="beforeWaterTemperature != null">#{beforeWaterTemperature},</if>
+            <if test="afterWaterTemperature != null">#{afterWaterTemperature},</if>
+            <if test="beforeWind != null">#{beforeWind},</if>
+            <if test="afterWind != null">#{afterWind},</if>
+            <if test="beforeNewWind != null">#{beforeNewWind},</if>
+            <if test="afterNewWind != null">#{afterNewWind},</if>
+            <if test="beforePower != null">#{beforePower},</if>
+            <if test="afterPower != null">#{afterPower},</if>
+            <if test="beforeCarbon != null">#{beforeCarbon},</if>
+            <if test="afterCarbon != null">#{afterCarbon},</if>
+            <if test="controlValve != null">#{controlValve},</if>
+            <if test="heater != null">#{heater},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="projectName != null">#{projectName},</if>
+            <if test="beforeControlValue !=null">#{beforeControlValue},</if>
+         </trim>
+    </insert>
+
+    <update id="updateGreenCompare" parameterType="GreenCompare">
+        update green_compare
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="beforeFreeze != null">before_freeze = #{beforeFreeze},</if>
+            <if test="afterFreeze != null">after_freeze = #{afterFreeze},</if>
+            <if test="beforeWaterTemperature != null">before_water_temperature = #{beforeWaterTemperature},</if>
+            <if test="afterWaterTemperature != null">after_water_temperature = #{afterWaterTemperature},</if>
+            <if test="beforeWind != null">before_wind = #{beforeWind},</if>
+            <if test="afterWind != null">after_wind = #{afterWind},</if>
+            <if test="beforeNewWind != null">before_new_wind = #{beforeNewWind},</if>
+            <if test="afterNewWind != null">after_new_wind = #{afterNewWind},</if>
+            <if test="beforePower != null">before_power = #{beforePower},</if>
+            <if test="afterPower != null">after_power = #{afterPower},</if>
+            <if test="beforeCarbon != null">before_carbon = #{beforeCarbon},</if>
+            <if test="afterCarbon != null">after_carbon = #{afterCarbon},</if>
+            <if test="controlValve != null">control_valve = #{controlValve},</if>
+            <if test="heater != null">heater = #{heater},</if>
+            <if test="beforeControlValue !=null">before_control_value = #{beforeControlValue},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteGreenCompareById" parameterType="Long">
+        delete from green_compare where id = #{id}
+    </delete>
+
+    <delete id="deleteGreenCompareByIds" parameterType="String">
+        delete from green_compare where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

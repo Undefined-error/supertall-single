@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.ProjectMapper">
+
+    <resultMap type="com.ruoyi.pmp.domain.Project" id="ProjectMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="description" column="description" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="district" column="district" jdbcType="VARCHAR"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="cover"
+                column="cover"
+                javaType="com.ruoyi.system.domain.AttachFile"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"
+        jdbcType="OTHER"/>
+        <result property="userId" column="user_id" jdbcType="VARCHAR"/>
+        <result property="keeper" column="keeper" jdbcType="VARCHAR"/>
+        <result property="deleteTime" column="delete_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.pmp.domain.vo.ProjectVo" id="ProjectVoMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="description" column="description" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="district" column="district" jdbcType="VARCHAR"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="cover"
+                column="cover"
+                javaType="com.ruoyi.system.domain.AttachFile"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"
+                jdbcType="OTHER"/>
+        <result property="userId" column="user_id" jdbcType="VARCHAR"/>
+        <result property="keeper" column="keeper" jdbcType="VARCHAR"/>
+        <result property="deleteTime" column="delete_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <resultMap
+            type="com.ruoyi.pmp.domain.vo.ProjectVo"
+            id="ProjectMapVo"
+            extends="ProjectMap">
+
+        <association property="hasModel" column="id" select="com.ruoyi.pmp.mapper.ProjectModelMediaMapper.countProjectModelMedia" />
+
+        <association property="user"
+                     column="user_id"
+                     select="com.ruoyi.system.mapper.SysUserMapper.basicSysUser"
+        />
+        <association property="keeperUser"
+                     column="keeper"
+                     select="com.ruoyi.system.mapper.SysUserMapper.basicSysUser"
+        />
+        <collection  property="dept"
+                     typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"
+                     ofType="string"
+                     column="id"
+                    jdbcType="VARCHAR"
+                    select="com.ruoyi.pmp.mapper.PmpRelationDeptMapper.selectDeptById"
+        />
+        <collection property="devices"
+                    column="id"
+                    select="com.ruoyi.pmp.mapper.PmpRelationDeviceMapper.queryByProjectId" />
+    </resultMap>
+
+    <sql id="selectField">
+        id, name,
+          description,
+          create_time, update_time,
+            district,
+          status,
+          cover,
+          user_id,
+          keeper,
+          delete_time
+    </sql>
+    <!--查询单个-->
+    <select id="queryById" resultMap="ProjectMapVo">
+        select
+            <include refid="selectField" />
+        from project
+        where id  = #{id}
+    </select>
+    <sql id="whereFragment">
+        <where>
+            and delete_time is null
+            <if test="id != null">
+                and id = #{id}
+            </if>
+
+            <if test="name != null and name != ''">
+                and name = #{name}
+            </if>
+            <if test="description != null and description != ''">
+                and description = #{description}
+            </if>
+            <if test="createTime != null">
+                and create_time = #{createTime}
+            </if>
+            <if test="updateTime != null">
+                and update_time = #{updateTime}
+            </if>
+            <if test="district != null and district != ''">
+                and district = #{district}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="cover != null">
+                and cover = #{cover}
+            </if>
+            <if test="userId != null and userId != ''">
+                and user_id = #{userId}
+            </if>
+            <if test="keeper != null and keeper != ''">
+                and keeper = #{keeper}
+            </if>
+
+
+
+            <if test="query != null">
+                and name ~ #{query}
+            </if>
+        </where>
+    </sql>
+    <!--查询指定行数据-->
+    <select id="queryAllByLimit" resultMap="ProjectVoMap"
+            parameterType="com.ruoyi.pmp.domain.dto.ProjectDto">
+        select
+       <include refid="selectField" />
+         from project
+        <include refid="whereFragment" />
+        order by create_time desc
+        limit #{pageSize} offset #{offset}
+    </select>
+
+    <!--统计总行数-->
+    <select id="countList" resultType="java.lang.Long"
+            parameterType="com.ruoyi.pmp.domain.dto.ProjectDto">
+        select count(1)
+        from project
+        <include refid="whereFragment" />
+    </select>
+    
+    <select id="queryByDeviceId" resultMap="ProjectMapVo" parameterType="java.lang.Long">
+        select project.*
+        from project
+        left join pmp_relation_device
+        on pmp_relation_device.project_id=project.id
+        where pmp_relation_device.device_id = #{deviceId};
+    </select>
+
+
+    <!--新增所有列-->
+    <insert id="preserve" parameterType="com.ruoyi.pmp.domain.Project">
+
+        insert into project(id, name, description, create_time, update_time,
+                            district, status, cover,
+                            user_id, keeper, delete_time)
+        values (#{id},
+
+                #{name},
+                #{description},
+                NOW(),
+                #{updateTime},
+                #{district},
+                #{status},
+                (#{cover,javaType=com.ruoyi.system.domain.AttachFile,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR})::jsonb,
+                #{userId},
+                #{keeper},
+                #{deleteTime})
+    </insert>
+
+    <insert id="insertBatch" keyProperty="" useGeneratedKeys="true">
+        insert into project(id,  name, description, create_time, update_time, district, status, cover, user_id, keeper, delete_time)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.id}, #{entity.model}, #{entity.name}, #{entity.description}, #{entity.createTime}, #{entity.updateTime}, #{entity.district}, #{entity.status}, #{entity.cover}, #{entity.userId}, #{entity.keeper}, #{entity.deleteTime})
+        </foreach>
+    </insert>
+
+    <insert id="insertOrUpdateBatch" keyProperty="" useGeneratedKeys="true">
+        insert into project(id,  name, description, create_time, update_time, district, status, cover, user_id, keeper, delete_time)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.id}, #{entity.model}, #{entity.name}, #{entity.description}, #{entity.createTime}, #{entity.updateTime}, #{entity.district}, #{entity.status}, #{entity.cover}, #{entity.userId}, #{entity.keeper}, #{entity.deleteTime})
+        </foreach>
+        on duplicate key update
+        id = values(id),
+        model = values(model),
+        name = values(name),
+        description = values(description),
+        create_time = values(create_time),
+        update_time = values(update_time),
+        district = values(district),
+        status = values(status),
+        cover = values(cover),
+        user_id = values(user_id),
+        keeper = values(keeper),
+        delete_time = values(delete_time)
+    </insert>
+
+    <!--通过主键修改数据-->
+    <update id="editById"
+            parameterType="com.ruoyi.pmp.domain.Project">
+        update project
+        <set>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="description != null and description != ''">
+                description = #{description},
+            </if>
+            <if test="cover != null">
+                 cover = (#{cover,javaType=com.ruoyi.system.domain.AttachFile,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR})::jsonb,
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+            <if test="district != null and district != ''">
+                district = #{district},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+
+            <if test="userId != null and userId != ''">
+                user_id = #{userId},
+            </if>
+            <if test="keeper != null and keeper != ''">
+                keeper = #{keeper},
+            </if>
+            <if test="deleteTime != null">
+                delete_time = #{deleteTime},
+            </if>
+
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from project where  = #{id}
+    </delete>
+
+    <select id="listPmpDeviceCode" resultType="java.util.Map">
+        select a.project_id as projectid, a.device_id,di.device_name  as code
+        from pmp_relation_device a INNER JOIN device d on a.device_id = d.id
+        INNER JOIN device_info di on di.device_id = d.code
+        <where>
+            <if test="category != null">
+                d.category = #{category}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectCodeName2"  resultType="java.util.Map">
+        select device_id as code,device_name as code2 from device_info where
+            device_id in
+        <foreach collection="list" item="it" open="(" close=")" separator=",">
+            #{it}
+        </foreach>
+    </select>
+</mapper>

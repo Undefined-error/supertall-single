@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MAppMapper">
+
+    <resultMap type="MApp" id="MAppResult">
+        <result property="id"    column="id"    />
+        <result property="appId"    column="app_id"    />
+        <result property="appSecret"    column="app_secret"    />
+        <result property="appName"    column="app_name"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="appPublicSecret"    column="app_public_secret"    />
+    </resultMap>
+
+    <sql id="selectMAppVo">
+        select id, app_id, app_secret, app_name, del_flag, create_by, create_time, update_by, update_time, remark, app_public_secret, app_secret_index from m_app
+    </sql>
+
+    <select id="selectMAppList" parameterType="MApp" resultMap="MAppResult">
+        select id,app_id,app_secret, app_name, del_flag, create_by, create_time, update_by, update_time, remark, app_secret_index from m_app
+        <where>  
+            <if test="appId != null  and appId != ''"> and app_id = #{appId}</if>
+            <if test="appName != null  and appName != ''"> and app_name like concat(concat('%', #{appName}), '%')</if>
+            and del_flag = '0'
+        </where>
+    </select>
+    
+    <select id="selectMAppById" parameterType="Long" resultMap="MAppResult">
+        <include refid="selectMAppVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertMApp" parameterType="MApp" useGeneratedKeys="true" keyProperty="id">
+        insert into m_app
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="appId != null">app_id,</if>
+            <if test="appSecret != null">app_secret,</if>
+            <if test="appName != null">app_name,</if>
+            del_flag,
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="appPublicSecret != null">app_public_secret,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="appId != null">#{appId},</if>
+            <if test="appSecret != null">#{appSecret},</if>
+            <if test="appName != null">#{appName},</if>
+            '0',
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="appPublicSecret != null">#{appPublicSecret},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMApp" parameterType="MApp">
+        update m_app
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="appId != null">app_id = #{appId},</if>
+            <if test="appSecret != null">app_secret = #{appSecret},</if>
+            <if test="appName != null">app_name = #{appName},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="appPublicSecret != null">app_public_secret = #{appPublicSecret},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMAppById" parameterType="Long">
+        update m_app set del_flag = '2'  where id = #{id}
+    </delete>
+
+    <delete id="deleteMAppByIds" parameterType="Long">
+        update m_app set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectMAppByAppId" parameterType="String" resultMap="MAppResult">
+        <include refid="selectMAppVo"/>
+        where app_id = #{appId}
+    </select>
+</mapper>

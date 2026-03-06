@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.DeviceMapper">
+
+    <resultMap id="device" type="com.ruoyi.pmp.domain.Device">
+        <id column="id" property="id" />
+        <result column="name" property="name" />
+        <result column="category" property="category" />
+        <result column="address" property="address" />
+        <result column="code" property="code" />
+        <result column="installation_picture" property="installationPicture" javaType="com.ruoyi.system.domain.AttachFile" jdbcType="VARCHAR" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"  />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="specification_files"
+                property="specificationFiles"
+                javaType="com.ruoyi.system.domain.AttachFile"
+                jdbcType="VARCHAR"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler" />
+
+        <collection column="id" property="files" select="queryFiles" />
+
+        <collection column="id" property="performanceParameter"
+                    select="queryPerformanceParameter"
+        />
+        <collection column="id" property="initialParameter"
+                    select="queryInitialParameter"
+        />
+    </resultMap>
+
+    <resultMap id="deviceVo" type="com.ruoyi.pmp.domain.vo.DeviceVo" extends="device">
+
+    </resultMap>
+
+    <select id="selectPageList" resultMap="device">
+        select
+            d.id,d.name,d.category,d.create_time,d.update_time,d.performance_parameter,d.initial_parameter,d.files,d.specification_files,d.code,
+            d.installation_picture,  case  WHEN da.device_address is not null  then da.device_address
+                                           when  da.device_address is  null and d.address is not  null then d.address
+                                           WHEN da.device_address is  null and d.address is null then '位置未知'
+                end as address
+
+        from device d
+        left join device_address da on d.code = da.device_code
+        order by d.create_time desc
+    </select>
+
+    <insert id="saveDevice" parameterType="com.ruoyi.pmp.domain.Device">
+        insert into device (id, name, category, create_time, update_time
+        <if test="performanceParameter != null">
+           , performance_parameter
+        </if>
+        <if test="initialParameter != null">
+          ,  initial_parameter
+        </if>
+        <if test="files != null">
+            ,  files
+        </if>
+        <if test="specificationFiles != null">, specification_files</if>
+        <if test="installationPicture != null">, installation_picture</if>
+        )
+        values (#{id},
+                #{name},
+                #{category},
+                NOW(),
+                #{updateTime}
+        <if test="performanceParameter != null">
+               ,(array <foreach collection="performanceParameter" item="item" separator="," open="[" close="]">
+            (#{item,javaType=com.ruoyi.system.domain.AttachFile,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR})::jsonb
+        </foreach>)::jsonb[]
+        </if>
+
+        <if test="initialParameter != null">
+            ,(array <foreach collection="initialParameter" item="item" separator="," open="[" close="]">
+            (#{item,javaType=com.ruoyi.system.domain.AttachFile,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR})::jsonb
+        </foreach>)::jsonb[]
+        </if>
+
+        <if test="files != null">
+            ,(array <foreach collection="files" item="item" separator="," open="[" close="]">
+                (#{item,javaType=com.ruoyi.system.domain.AttachFile,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR})::jsonb
+        </foreach>)::jsonb[]
+        </if>
+
+        <if test="specificationFiles != null">
+            , #{specificationFiles, typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR}
+        </if>
+        <if test="installationPicture != null">
+            , #{installationPicture, typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR}
+        </if>
+                );
+    </insert>
+
+    <update id="updateDeviceById" parameterType="com.ruoyi.pmp.domain.Device">
+        update device
+          <set>
+              update_time = NOW(),
+              <if test="name != null">
+                  name = #{name},
+              </if>
+              <if test="category != null">
+                  category = #{category},
+              </if>
+              <if test="address != null">
+                  address = #{address},
+              </if>
+              <if test="performanceParameter != null">
+                  performance_parameter = (array <foreach collection="performanceParameter" item="item" separator="," open="[" close="]">
+                      (#{item,javaType=com.ruoyi.system.domain.AttachFile,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR})::jsonb
+                  </foreach>)::jsonb[],
+              </if>
+              <if test="initialParameter != null">
+                    initial_parameter = (array <foreach collection="initialParameter" item="item" separator="," open="[" close="]">
+                      (#{item,javaType=com.ruoyi.system.domain.AttachFile,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR})::jsonb
+                  </foreach>)::jsonb[],
+              </if>
+              <if test="files != null">
+                  files = (array <foreach collection="files" item="item" separator="," open="[" close="]">
+                  (#{item,javaType=com.ruoyi.system.domain.AttachFile,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR})::jsonb
+              </foreach>)::jsonb[],
+              </if>
+              <if test="files == null">
+                  files = null,
+              </if>
+              <if test="specificationFiles != null">
+                  specification_files = #{specificationFiles, typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR},
+              </if>
+              <if test="specificationFiles == null">
+                  specification_files = null,
+              </if>
+              <if test="installationPicture != null">
+                  installation_picture = #{installationPicture, typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler,jdbcType=VARCHAR},
+              </if>
+              <if test="installationPicture == null">
+                  installation_picture = null,
+              </if>
+          </set>
+        where id = #{id}
+    </update>
+
+    <select id="queryDevice" resultMap="deviceVo"
+            parameterType="com.ruoyi.pmp.domain.dto.DeviceDto">
+        select
+            d.id,d.name,d.category,d.create_time,d.update_time,d.performance_parameter,d.initial_parameter,d.files,d.specification_files,d.code,
+            d.installation_picture,  case  WHEN da.device_address is not null  then da.device_address
+                                           when  da.device_address is  null and d.address is not  null then d.address
+                                           WHEN da.device_address is  null and d.address is null then '位置未知'
+                end as address
+
+        from device d
+                 left join device_address da on d.code = da.device_code
+        where d.id = #{id};
+    </select>
+
+    <select id="queryPerformanceParameter" resultType="com.ruoyi.pmp.domain.KeyValuePair"
+            parameterType="java.lang.Long">
+        with performance_parameter_tmp as (
+                 select unnest(performance_parameter) as performance_parameter
+                from device where id = #{id}
+            )
+        select performance_parameter ->> 'key'  key,
+            performance_parameter ->> 'value'  value from performance_parameter_tmp
+    </select>
+
+    <select id="queryInitialParameter" resultType="com.ruoyi.pmp.domain.KeyValuePair"
+            parameterType="java.lang.Long">
+        with initial_parameter_tmp as (
+            select unnest(initial_parameter)  initial_parameter
+            from device where id = #{id}
+        )
+        select initial_parameter ->> 'key'  key,
+            initial_parameter ->> 'value'  value from initial_parameter_tmp
+    </select>
+
+    <select id="queryFiles" resultType="com.ruoyi.system.domain.AttachFile" parameterType="java.lang.Long">
+
+        with files_tmp as (
+            select unnest(files) as files
+            from device where id = #{id}
+        )
+        select files->> 'fileName'  file_name,
+            files ->> 'filePath'  file_path,
+            files ->> 'fileSize'  file_size,
+            files ->> 'fileType'  file_type
+        from  files_tmp
+    </select>
+
+    <update id="updateDeviceAddressAddressByCode">
+        update device_address set device_address = #{address} where device_code = #{code}
+    </update>
+
+</mapper>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.GreenMonthMapper">
+    
+    <resultMap type="GreenMonth" id="GreenMonthResult">
+        <result property="month"    column="month"    />
+        <result property="totalCooling"    column="total_cooling"    />
+        <result property="heatDissipation"    column="heat_dissipation"    />
+        <result property="totalPower"    column="total_power"    />
+        <result property="proportion"    column="proportion"    />
+        <result property="instructions"    column="instructions"    />
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="projectName"    column="project_name"    />
+    </resultMap>
+
+    <sql id="selectGreenMonthVo">
+        select month, total_cooling, heat_dissipation, total_power, proportion, instructions, id, project_id, project_name from green_month
+    </sql>
+
+    <select id="selectGreenMonthList" parameterType="GreenMonth" resultMap="GreenMonthResult">
+        <include refid="selectGreenMonthVo"/>
+        <where>  
+            <if test="month != null  and month != ''"> and month = #{month}</if>
+            <if test="totalCooling != null  and totalCooling != ''"> and total_cooling = #{totalCooling}</if>
+            <if test="heatDissipation != null "> and heat_dissipation = #{heatDissipation}</if>
+            <if test="totalPower != null "> and total_power = #{totalPower}</if>
+            <if test="proportion != null  and proportion != ''"> and proportion = #{proportion}</if>
+            <if test="instructions != null  and instructions != ''"> and instructions = #{instructions}</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat(concat('%', #{projectName}), '%')</if>
+        </where>
+        order by id desc
+    </select>
+    
+    <select id="selectGreenMonthById" parameterType="Long" resultMap="GreenMonthResult">
+        <include refid="selectGreenMonthVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertGreenMonth" parameterType="GreenMonth">
+        insert into green_month
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="month != null">month,</if>
+            <if test="totalCooling != null">total_cooling,</if>
+            <if test="heatDissipation != null">heat_dissipation,</if>
+            <if test="totalPower != null">total_power,</if>
+            <if test="proportion != null">proportion,</if>
+            <if test="instructions != null">instructions,</if>
+            <if test="id != null">id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="projectName != null">project_name,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="month != null">#{month},</if>
+            <if test="totalCooling != null">#{totalCooling},</if>
+            <if test="heatDissipation != null">#{heatDissipation},</if>
+            <if test="totalPower != null">#{totalPower},</if>
+            <if test="proportion != null">#{proportion},</if>
+            <if test="instructions != null">#{instructions},</if>
+            <if test="id != null">#{id},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="projectName != null">#{projectName},</if>
+         </trim>
+    </insert>
+
+    <update id="updateGreenMonth" parameterType="GreenMonth">
+        update green_month
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="month != null">month = #{month},</if>
+            <if test="totalCooling != null">total_cooling = #{totalCooling},</if>
+            <if test="heatDissipation != null">heat_dissipation = #{heatDissipation},</if>
+            <if test="totalPower != null">total_power = #{totalPower},</if>
+            <if test="proportion != null">proportion = #{proportion},</if>
+            <if test="instructions != null">instructions = #{instructions},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="projectName != null">project_name = #{projectName},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteGreenMonthById" parameterType="Long">
+        delete from green_month where id = #{id}
+    </delete>
+
+    <delete id="deleteGreenMonthByIds" parameterType="String">
+        delete from green_month where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

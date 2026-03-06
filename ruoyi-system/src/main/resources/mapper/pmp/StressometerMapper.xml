@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.StressometerMapper">
+    
+    <resultMap type="Stressometer" id="StressometerResult">
+        <result property="id"    column="id"    />
+        <result property="pass1"    column="pass_1"    />
+        <result property="pass2"    column="pass_2"    />
+        <result property="pass3"    column="pass_3"    />
+        <result property="code"    column="code"    />
+        <result property="alertLevel"    column="alert_level"    />
+        <result property="alertAisle"    column="alert_aisle"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="receiveTime"    column="receive_time"    />
+        <result property="zxZz1"    column="zx_zz1"    />
+        <result property="zxZz2"    column="zx_zz2"    />
+        <result property="zxZz3"    column="zx_zz3"    />
+        <result property="zxZz4"    column="zx_zz4"    />
+        <result property="zxSz1"    column="zx_sz1"    />
+        <result property="zxSz2"    column="zx_sz2"    />
+        <result property="zxSz3"    column="zx_sz3"    />
+        <result property="zxSz4"    column="zx_sz4"    />
+    </resultMap>
+
+    <sql id="selectStressometerVo">
+        select id, pass_1, pass_2, pass_3, code, alert_level, alert_aisle, create_time, receive_time,zx_zz1,zx_zz2,zx_zz3,zx_zz4,zx_sz1,zx_sz2,zx_sz3,zx_sz4 from stressometer
+    </sql>
+
+    <select id="selectStressometerList" parameterType="Stressometer" resultMap="StressometerResult">
+        SELECT a.*,p.name as projectName FROM stressometer a
+        left join device d on a.code =  d.code
+
+        LEFT JOIN pmp_relation_device prd on d.id = prd.device_id
+
+        LEFT JOIN project p on prd.project_id = p.id
+        <where>
+            <if test="params != null">
+                <if test="params.beginTime != null">
+                    AND a.create_time &gt;= #{params.beginTime}  <!-- > 替换为 &gt; -->
+                </if>
+                <if test="params.endTime != null">
+                    AND a.create_time &lt;= #{params.endTime}  <!-- < 替换为 &lt; -->
+                </if>
+            </if>
+
+            <if test="projectName != null">
+                and p.name like concat('%',#{projectName},'%')
+            </if>
+            <if test="code != null">
+                and a.code2 = #{code}
+            </if>
+        </where>
+        order by a.create_time desc
+    </select>
+
+
+    <select id="selectStressometerOldList" parameterType="Stressometer" resultMap="StressometerResult">
+        SELECT a.*,p.name as projectName FROM stressometer_old a
+        left join device d on a.code =  d.code
+
+        LEFT JOIN pmp_relation_device prd on d.id = prd.device_id
+
+        LEFT JOIN project p on prd.project_id = p.id
+        <where>
+            <if test="params != null">
+                <if test="params.beginTime != null">
+                    AND a.create_time &gt;= #{params.beginTime}  <!-- > 替换为 &gt; -->
+                </if>
+                <if test="params.endTime != null">
+                    AND a.create_time &lt;= #{params.endTime}  <!-- < 替换为 &lt; -->
+                </if>
+            </if>
+
+            <if test="projectName != null">
+                and p.name like concat('%',#{projectName},'%')
+            </if>
+            <if test="code != null">
+                and a.code2 = #{code}
+            </if>
+        </where>
+        order by a.create_time desc
+    </select>
+
+    <select id="selectStressometerById" parameterType="String" resultMap="StressometerResult">
+        <include refid="selectStressometerVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertStressometer" parameterType="Stressometer" useGeneratedKeys="true" keyProperty="id">
+        insert into stressometer
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pass1 != null">pass_1,</if>
+            <if test="pass2 != null">pass_2,</if>
+            <if test="pass3 != null">pass_3,</if>
+            <if test="code != null">code,</if>
+            <if test="alertLevel != null">alert_level,</if>
+            <if test="alertAisle != null">alert_aisle,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="receiveTime != null">receive_time,</if>
+            <if test="zxZz1 != null ">zx_zz1,</if>
+            <if test="zxZz2 != null ">zx_zz2,</if>
+            <if test="zxZz3 != null ">zx_zz3,</if>
+            <if test="zxZz4 != null ">zx_zz4,</if>
+            <if test="zxSz1 != null ">zx_sz1,</if>
+            <if test="zxSz2 != null ">zx_sz2,</if>
+            <if test="zxSz3 != null ">zx_sz3,</if>
+            <if test="zxSz4 != null ">zx_sz4,</if>
+
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="pass1 != null">#{pass1},</if>
+            <if test="pass2 != null">#{pass2},</if>
+            <if test="pass3 != null">#{pass3},</if>
+            <if test="code != null">#{code},</if>
+            <if test="alertLevel != null">#{alertLevel},</if>
+            <if test="alertAisle != null">#{alertAisle},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="receiveTime != null">#{receiveTime},</if>
+            <if test="zxZz1 != null ">#{zxZz1},</if>
+            <if test="zxZz2 != null ">#{zxZz2},</if>
+            <if test="zxZz3 != null ">#{zxZz3},</if>
+            <if test="zxZz4 != null ">#{zxZz4},</if>
+            <if test="zxSz1 != null ">#{zxSz1},</if>
+            <if test="zxSz2 != null ">#{zxSz2},</if>
+            <if test="zxSz3 != null ">#{zxSz3},</if>
+            <if test="zxSz4 != null ">#{zxSz4},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStressometer" parameterType="Stressometer">
+        update stressometer
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pass1 != null">pass_1 = #{pass1},</if>
+            <if test="pass2 != null">pass_2 = #{pass2},</if>
+            <if test="pass3 != null">pass_3 = #{pass3},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="alertLevel != null">alert_level = #{alertLevel},</if>
+            <if test="alertAisle != null">alert_aisle = #{alertAisle},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="receiveTime != null">receive_time = #{receiveTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStressometerById" parameterType="String">
+        delete from stressometer where id = #{id}
+    </delete>
+
+    <delete id="deleteStressometerByIds" parameterType="String">
+        delete from stressometer where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectCodeList" resultType="java.lang.String">
+        select  distinct  code from  stressometer_old
+    </select>
+
+    <select id="selectOneOld" resultType="stressometer">
+        select id,
+          pass_1 as pass1,
+          pass_2 as pass2,
+          pass_3 as pass3,
+          code,
+          alert_level as alertLevel,
+          alert_aisle as alertAisle,
+          create_time as createTime,
+          receive_time as receiveTime,
+          zx_zz1 as zxZz1,
+          zx_zz2 as zxZz2,
+          zx_zz3 as zxZz3,
+          zx_zz4 as zxZz4,
+          zx_sz1 as zxSz1,
+          zx_sz2 as zxSz2,
+          zx_sz3 as zxSz3,
+          zx_sz4 as zxSz4,
+          send_timestamp as sendTimestamp,
+          receive_timestamp as receiveTimestamp,
+          consume_timestamp as consumeTimestamp,
+          code2
+            from stressometer_old where code = #{code} and create_time >= #{time} order by  create_time asc limit 1
+    </select>
+
+    <insert id="insertOld">
+        insert into stressometer_old
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pass1 != null">pass_1,</if>
+            <if test="pass2 != null">pass_2,</if>
+            <if test="pass3 != null">pass_3,</if>
+            <if test="code != null">code,</if>
+            <if test="alertLevel != null">alert_level,</if>
+            <if test="alertAisle != null">alert_aisle,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="receiveTime != null">receive_time,</if>
+            <if test="zxZz1 != null ">zx_zz1,</if>
+            <if test="zxZz2 != null ">zx_zz2,</if>
+            <if test="zxZz3 != null ">zx_zz3,</if>
+            <if test="zxZz4 != null ">zx_zz4,</if>
+            <if test="zxSz1 != null ">zx_sz1,</if>
+            <if test="zxSz2 != null ">zx_sz2,</if>
+            <if test="zxSz3 != null ">zx_sz3,</if>
+            <if test="zxSz4 != null ">zx_sz4,</if>
+            <if test="sendTimestamp != null">send_timestamp,</if>
+            <if test="receiveTimestamp != null">receive_timestamp,</if>
+            <if test="consumeTimestamp != null">consume_timestamp,</if>
+            <if test="code2 != null">code2,</if>
+
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="pass1 != null">#{pass1},</if>
+            <if test="pass2 != null">#{pass2},</if>
+            <if test="pass3 != null">#{pass3},</if>
+            <if test="code != null">#{code},</if>
+            <if test="alertLevel != null">#{alertLevel},</if>
+            <if test="alertAisle != null">#{alertAisle},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="receiveTime != null">#{receiveTime},</if>
+            <if test="zxZz1 != null ">#{zxZz1},</if>
+            <if test="zxZz2 != null ">#{zxZz2},</if>
+            <if test="zxZz3 != null ">#{zxZz3},</if>
+            <if test="zxZz4 != null ">#{zxZz4},</if>
+            <if test="zxSz1 != null ">#{zxSz1},</if>
+            <if test="zxSz2 != null ">#{zxSz2},</if>
+            <if test="zxSz3 != null ">#{zxSz3},</if>
+            <if test="zxSz4 != null ">#{zxSz4},</if>
+            <if test="sendTimestamp != null">#{sendTimestamp},</if>
+            <if test="receiveTimestamp != null">#{receiveTimestamp},</if>
+            <if test="consumeTimestamp != null">#{consumeTimestamp},</if>
+            <if test="code2 != null">#{code2},</if>
+        </trim>
+    </insert>
+</mapper>

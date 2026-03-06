@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.InclinatorMapper">
+
+    <insert id="insertEntity" parameterType="Inclinator" useGeneratedKeys="true" keyProperty="id">
+        insert into inclinator
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="x != null">x,</if>
+            <if test="y != null">y,</if>
+            <if test="z != null">z,</if>
+            <if test="matching != null">matching,</if>
+            <if test="temperature != null">temperature,</if>
+            <if test="address != null">address,</if>
+            <if test="floor != null">floor,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="code != null">code,</if>
+            <if test="receiveTime != null">receive_time,</if>
+            <if test="alertLevel != null">alert_level,</if>
+            <if test="alertAisle != null">alert_aisle,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="x != null">#{x},</if>
+            <if test="y != null">#{y},</if>
+            <if test="z != null">#{z},</if>
+            <if test="matching != null">#{matching},</if>
+            <if test="temperature != null">#{temperature},</if>
+            <if test="address != null">#{address},</if>
+            <if test="floor != null">#{floor},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="code != null">#{code},</if>
+            <if test="receiveTime != null">#{receiveTime},</if>
+            <if test="alertLevel != null">#{alertLevel},</if>
+            <if test="alertAisle != null">#{alertAisle},</if>
+
+        </trim>
+
+    </insert>
+
+    <select id="selectIdMaxAlertLevel" resultType="com.ruoyi.pmp.domain.Inclinator">
+        select max(id) as id
+        from inclinator
+        where alert_level > 1
+
+    </select>
+
+    <select id="selectInclinatorList" resultType="com.ruoyi.pmp.domain.Inclinator">
+        SELECT a.*,p.name as projectName FROM inclinator  a
+
+        left join device d on a.code =  d.code
+
+        LEFT JOIN pmp_relation_device prd on d.id = prd.device_id
+
+        LEFT JOIN project p on prd.project_id = p.id
+        <where>
+            <if test="params != null">
+                <if test="params.beginTime != null">
+                    AND a.create_time &gt;= #{params.beginTime}  <!-- > 替换为 &gt; -->
+                </if>
+                <if test="params.endTime != null">
+                    AND a.create_time &lt;= #{params.endTime}  <!-- < 替换为 &lt; -->
+                </if>
+            </if>
+                 <if test="projectName != null">
+                     and p.name like concat('%',#{projectName},'%')
+                 </if>
+            <if test="code != null">
+                and a.code2 = #{code}
+            </if>
+        </where>
+        ORDER BY a.create_time DESC
+    </select>
+
+
+    <select id="selectInclinatorOldList" resultType="com.ruoyi.pmp.domain.Inclinator">
+        SELECT a.*,p.name as projectName FROM inclinator_old  a
+
+        left join device d on a.code =  d.code
+
+        LEFT JOIN pmp_relation_device prd on d.id = prd.device_id
+
+        LEFT JOIN project p on prd.project_id = p.id
+        <where>
+            <if test="params != null">
+                <if test="params.beginTime != null">
+                    AND a.create_time &gt;= #{params.beginTime}  <!-- > 替换为 &gt; -->
+                </if>
+                <if test="params.endTime != null">
+                    AND a.create_time &lt;= #{params.endTime}  <!-- < 替换为 &lt; -->
+                </if>
+            </if>
+            <if test="projectName != null">
+                and p.name like concat('%',#{projectName},'%')
+            </if>
+            <if test="code != null">
+                and a.code2 = #{code}
+            </if>
+        </where>
+        ORDER BY a.create_time DESC
+    </select>
+
+
+    <select id="selectCodeList" resultType="java.lang.String">
+        select distinct code from inclinator_old
+    </select>
+
+    <select id="selectOneOld" resultType="inclinator">
+        select      x,
+                    y ,
+                    z,
+                  matching,
+                  temperature,
+                  create_time as createTime,
+                  receive_time as receiveTime,
+                  address,
+                  id ,
+                  floor,
+                  code,
+                  alert_level as alertLevel,
+                  alert_aisle as alertAisle,
+                  send_timestamp as sendTimestamp,
+                  receive_timestamp as receiveTimestamp,
+                  consume_timestamp as consumeTimestamp,
+                  code2
+        from inclinator_old where code = #{code} and create_time >= #{time} order by create_time asc limit 1
+    </select>
+
+    <insert id="insertOld">
+        insert into inclinator_old
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="x != null">x,</if>
+            <if test="y != null">y,</if>
+            <if test="z != null">z,</if>
+            <if test="matching != null">matching,</if>
+            <if test="temperature != null">temperature,</if>
+            <if test="address != null">address,</if>
+            <if test="floor != null">floor,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="code != null">code,</if>
+            <if test="receiveTime != null">receive_time,</if>
+            <if test="alertLevel != null">alert_level,</if>
+            <if test="alertAisle != null">alert_aisle,</if>
+            <if test="sendTimestamp != null">send_timestamp,</if>
+            <if test="receiveTimestamp != null">receive_timestamp,</if>
+            <if test="consumeTimestamp != null">consume_timestamp,</if>
+            <if test="code2 != null">code2,</if>
+
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="x != null">#{x},</if>
+            <if test="y != null">#{y},</if>
+            <if test="z != null">#{z},</if>
+            <if test="matching != null">#{matching},</if>
+            <if test="temperature != null">#{temperature},</if>
+            <if test="address != null">#{address},</if>
+            <if test="floor != null">#{floor},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="code != null">#{code},</if>
+            <if test="receiveTime != null">#{receiveTime},</if>
+            <if test="alertLevel != null">#{alertLevel},</if>
+            <if test="alertAisle != null">#{alertAisle},</if>
+            <if test="sendTimestamp != null">#{sendTimestamp},</if>
+            <if test="receiveTimestamp != null">#{receiveTimestamp},</if>
+            <if test="consumeTimestamp != null">#{consumeTimestamp},</if>
+            <if test="code2 != null">#{code2},</if>
+        </trim>
+    </insert>
+
+    <select id="findAmountsByDateRange" resultType="java.lang.Double">
+        SELECT s.y FROM inclinator_old s  where s.create_time between '2024-10-01 00:00:00' and '2025-04-30 23:59:59'
+                                            and s.code = '17328621989510drg2408002500000115' ORDER BY s.create_time
+    </select>
+</mapper>

@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.HydrostaticMapper">
+
+    <insert id="insertEntity" useGeneratedKeys="true" keyProperty="id">
+    insert into hydrostatic
+      <trim prefix="(" suffix=")" suffixOverrides=",">
+        <if test="aisle1 != null">aisle_1,</if>
+        <if test="aisle2 != null">aisle_2,</if>
+        <if test="aisle3 != null">aisle_3,</if>
+        <if test="aisle4 != null">aisle_4,</if>
+        <if test="aisle5 != null">aisle_5,</if>
+        <if test="aisle6 != null">aisle_6,</if>
+        <if test="aisle7 != null">aisle_7,</if>
+        <if test="aisle8 != null">aisle_8,</if>
+        <if test="aisle9 != null">aisle_9,</if>
+        <if test="aisle10 != null">aisle_10,</if>
+        <if test="createTime != null">create_time,</if>
+        <if test="area != null">area,</if>
+        <if test="floor != null">floor,</if>
+        <if test="mansion != null">mansion,</if>
+        <if test="receiveTime != null">receive_time,</if>
+        <if test="code != null">code,</if>
+        <if test="alertLevel != null">alert_level,</if>
+        <if test="alertAisle !=null">alert_aisle,</if>
+      </trim>
+      <trim prefix="values (" suffix=")" suffixOverrides=",">
+        <if test="aisle1 != null">#{aisle1},</if>
+        <if test="aisle2 != null">#{aisle2},</if>
+        <if test="aisle3 != null">#{aisle3},</if>
+        <if test="aisle4 != null">#{aisle4},</if>
+        <if test="aisle5 != null">#{aisle5},</if>
+        <if test="aisle6 != null">#{aisle6},</if>
+        <if test="aisle7 != null">#{aisle7},</if>
+        <if test="aisle8 != null">#{aisle8},</if>
+        <if test="aisle9 != null">#{aisle9},</if>
+        <if test="aisle10 != null">#{aisle10},</if>
+        <if test="createTime != null">#{createTime},</if>
+        <if test="area != null">#{area},</if>
+        <if test="floor != null">#{floor},</if>
+        <if test="mansion != null">#{mansion},</if>
+        <if test="receiveTime != null">#{receiveTime},</if>
+        <if test="code != null">#{code},</if>
+        <if test="alertLevel != null">#{alertLevel},</if>
+        <if test="alertAisle !=null">#{alertAisle},</if>
+      </trim>
+
+    </insert>
+
+  <!-- HydrostaticMapper.xml -->
+  <!-- HydrostaticMapper.xml -->
+  <select id="selectHydrostaticList" resultType="com.ruoyi.pmp.domain.Hydrostatic">
+    SELECT a.*,p.name as projectName FROM hydrostatic a
+    left join device d on a.code =  d.code
+
+    LEFT JOIN pmp_relation_device prd on d.id = prd.device_id
+
+    LEFT JOIN project p on prd.project_id = p.id
+    <where>
+      <if test="params != null">
+        <if test="params.beginTime != null">
+          AND a.create_time &gt;= #{params.beginTime}  <!-- > 替换为 &gt; -->
+        </if>
+        <if test="params.endTime != null">
+          AND a.create_time &lt;= #{params.endTime}  <!-- < 替换为 &lt; -->
+        </if>
+      </if>
+      <if test="code != null">
+        and a.code2 = #{code}
+      </if>
+
+      <if test="projectName != null">
+        and p.name like concat('%',#{projectName},'%')
+      </if>
+    </where>
+    ORDER BY a.create_time DESC
+  </select>
+
+  <select id="selectHydrostaticOldList" resultType="com.ruoyi.pmp.domain.Hydrostatic">
+    SELECT a.*,p.name as projectName FROM hydrostatic_old a
+    left join device d on a.code =  d.code
+
+    LEFT JOIN pmp_relation_device prd on d.id = prd.device_id
+
+    LEFT JOIN project p on prd.project_id = p.id
+    <where>
+      <if test="params != null">
+        <if test="params.beginTime != null">
+          AND a.create_time &gt;= #{params.beginTime}  <!-- > 替换为 &gt; -->
+        </if>
+        <if test="params.endTime != null">
+          AND a.create_time &lt;= #{params.endTime}  <!-- < 替换为 &lt; -->
+        </if>
+      </if>
+      <if test="code != null">
+        and a.code2 = #{code}
+      </if>
+
+      <if test="projectName != null">
+        and p.name like concat('%',#{projectName},'%')
+      </if>
+    </where>
+    ORDER BY a.create_time DESC
+  </select>
+
+  <select id="selectCodeList" resultType="java.lang.String">
+    SELECT distinct code from hydrostatic_old
+  </select>
+
+  <select id="selectOneOld" resultType="hydrostatic">
+        select
+        aisle_1 as aisle1,
+        aisle_2 as aisle2,
+        aisle_3 as aisle3,
+        aisle_4 as aisle4,
+        aisle_5 as aisle5,
+        aisle_6 as aisle6,
+        aisle_7 as aisle7,
+        create_time as createTime,
+        area,
+        floor,
+        mansion,
+        receive_time as receiveTime,
+        code,
+        alert_level as alertLevel,
+        alert_aisle as alertAisle,
+        aisle_8 as aisle8,
+        aisle_9 as aisle9,
+        aisle_10 as aisle10,
+        send_timestamp as sendTimestamp,
+        receive_timestamp as receiveTimestamp,
+        consume_timestamp as consumeTimestamp,
+        code2
+        from hydrostatic_old where code= #{code} and create_time >= #{time} order by create_time asc limit 1
+  </select>
+
+  <insert id="insertOld">
+    insert into hydrostatic_old
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="aisle1 != null">aisle_1,</if>
+      <if test="aisle2 != null">aisle_2,</if>
+      <if test="aisle3 != null">aisle_3,</if>
+      <if test="aisle4 != null">aisle_4,</if>
+      <if test="aisle5 != null">aisle_5,</if>
+      <if test="aisle6 != null">aisle_6,</if>
+      <if test="aisle7 != null">aisle_7,</if>
+      <if test="aisle8 != null">aisle_8,</if>
+      <if test="aisle9 != null">aisle_9,</if>
+      <if test="aisle10 != null">aisle_10,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="area != null">area,</if>
+      <if test="floor != null">floor,</if>
+      <if test="mansion != null">mansion,</if>
+      <if test="receiveTime != null">receive_time,</if>
+      <if test="code != null">code,</if>
+      <if test="alertLevel != null">alert_level,</if>
+      <if test="alertAisle !=null">alert_aisle,</if>
+      <if test="sendTimestamp != null">send_timestamp,</if>
+      <if test="receiveTimestamp != null">receive_timestamp,</if>
+      <if test="consumeTimestamp != null">consume_timestamp,</if>
+      <if test="code2 != null">code2,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="aisle1 != null">#{aisle1},</if>
+      <if test="aisle2 != null">#{aisle2},</if>
+      <if test="aisle3 != null">#{aisle3},</if>
+      <if test="aisle4 != null">#{aisle4},</if>
+      <if test="aisle5 != null">#{aisle5},</if>
+      <if test="aisle6 != null">#{aisle6},</if>
+      <if test="aisle7 != null">#{aisle7},</if>
+      <if test="aisle8 != null">#{aisle8},</if>
+      <if test="aisle9 != null">#{aisle9},</if>
+      <if test="aisle10 != null">#{aisle10},</if>
+      <if test="createTime != null">#{createTime},</if>
+      <if test="area != null">#{area},</if>
+      <if test="floor != null">#{floor},</if>
+      <if test="mansion != null">#{mansion},</if>
+      <if test="receiveTime != null">#{receiveTime},</if>
+      <if test="code != null">#{code},</if>
+      <if test="alertLevel != null">#{alertLevel},</if>
+      <if test="alertAisle !=null">#{alertAisle},</if>
+      <if test="sendTimestamp != null">#{sendTimestamp},</if>
+      <if test="receiveTimestamp != null">#{receiveTimestamp},</if>
+      <if test="consumeTimestamp != null">#{consumeTimestamp},</if>
+      <if test="code2 != null">#{code2},</if>
+    </trim>
+  </insert>
+</mapper>

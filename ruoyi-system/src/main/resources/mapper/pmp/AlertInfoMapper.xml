@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.AlertInfoMapper">
+    
+    <resultMap type="com.ruoyi.pmp.domain.vo.AlertInfoVo" id="AlertInfoResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="deviceType"    column="device_type"    />
+        <result property="alertLevel"    column="alert_level"    />
+        <result property="alertAisle"    column="alert_aisle"    />
+        <result property="associatedTableId"    column="associated_table_id"    />
+        <result property="associatedTableName"    column="associated_table_name"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="receiveTime"    column="receive_time"    />
+        <result property="alertValue"    column="alert_value"    />
+        <result property="deviceId"    column="device_id"    />
+    </resultMap>
+
+    <sql id="selectAlertInfoVo">
+        select id, code, device_name, device_type, alert_level, alert_aisle, associated_table_id, associated_table_name, create_time, receive_time,alert_value,device_id from alert_info
+    </sql>
+
+    <select id="selectAlertInfoList" parameterType="AlertInfo" resultMap="AlertInfoResult">
+        <include refid="selectAlertInfoVo"/>
+        <where>  
+            <if test="code != null  and code != ''"> and code = #{code}</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat(concat('%', #{deviceName}), '%')</if>
+            <if test="deviceType != null  and deviceType != ''"> and device_type = #{deviceType}</if>
+            <if test="alertLeve != null  and alertLeve != ''"> and alert_level = #{alertLeve}</if>
+            <if test="alertAisle != null  and alertAisle != ''"> and alert_aisle = #{alertAisle}</if>
+            <if test="associatedTableId != null  and associatedTableId != ''"> and associated_table_id = #{associatedTableId}</if>
+            <if test="associatedTableName != null  and associatedTableName != ''"> and associated_table_name like concat(concat('%', #{associatedTableName}), '%')</if>
+            <if test="receiveTime != null "> and receive_time = #{receiveTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectAlertInfoById" parameterType="Long" resultMap="AlertInfoResult">
+        <include refid="selectAlertInfoVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertAlertInfo" parameterType="AlertInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into alert_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="deviceName != null">device_name,</if>
+            <if test="deviceType != null">device_type,</if>
+            <if test="alertLevel != null">alert_level,</if>
+            <if test="alertAisle != null">alert_aisle,</if>
+            <if test="associatedTableId != null">associated_table_id,</if>
+            <if test="associatedTableName != null">associated_table_name,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="receiveTime != null">receive_time,</if>
+            <if test="alertValue != null">alert_value,</if>
+            <if test="deviceId != null">device_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="deviceName != null">#{deviceName},</if>
+            <if test="deviceType != null">#{deviceType},</if>
+            <if test="alertLevel != null">#{alertLevel},</if>
+            <if test="alertAisle != null">#{alertAisle},</if>
+            <if test="associatedTableId != null">#{associatedTableId},</if>
+            <if test="associatedTableName != null">#{associatedTableName},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="receiveTime != null">#{receiveTime},</if>
+            <if test="alertValue != null">#{alertValue},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAlertInfo" parameterType="AlertInfo">
+        update alert_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="deviceType != null">device_type = #{deviceType},</if>
+            <if test="alertLevel != null">alert_leve = #{alertLevel},</if>
+            <if test="alertAisle != null">alert_aisle = #{alertAisle},</if>
+            <if test="associatedTableId != null">associated_table_id = #{associatedTableId},</if>
+            <if test="associatedTableName != null">associated_table_name = #{associatedTableName},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="receiveTime != null">receive_time = #{receiveTime},</if>
+            <if test="alertValue != null">alert_value = #{alertValue},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="status != null">status = #{status},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAlertInfoById" parameterType="String">
+        delete from alert_info where id = #{id}
+    </delete>
+
+    <delete id="deleteAlertInfoByIds" parameterType="String">
+        delete from alert_info where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    <mapper namespace="com.ruoyi.system.mapper.ApplicationMapper">
+
+    <resultMap id="applicationResultMap" type="com.ruoyi.common.core.domain.entity.ApplicationEntity">
+        <id property="id" column="id" javaType="Long"/>
+        <result property="name" column="name" javaType="String"/>
+        <result property="logo" column="logo" javaType="String"/>
+        <result property="version" column="version" javaType="String"/>
+        <result property="preApplication" column="pre_application" javaType="String" />
+        <result property="generated" column="generated" javaType="String"/>
+        <result property="description" column="description" javaType="String"/>
+        <result property="file" column="file" javaType="String"/>
+        <result property="course" column="course" javaType="String"/>
+        <result property="parentVersion" column="parent_version" javaType="String"/>
+        <result property="createdTime" column="created_time" javaType="java.util.Date"/>
+        <result property="status" column="status" javaType="Integer"/>
+        <result property="versionStatus" column="version_status" javaType="Integer"/>
+    </resultMap>
+    <insert id="insertApplication" parameterType="com.ruoyi.common.core.domain.entity.ApplicationEntity">
+        INSERT INTO project_application (id, "name", logo, version, pre_application, generated, description, file, course, created_time, status,version_status,parent_version)
+        VALUES (#{id}, #{name}, #{logo}, #{version}, #{preApplication}, #{generated}, #{description}, #{file}, #{course}, #{createdTime}, #{status},#{versionStatus},#{parentVersion})
+    </insert>
+    <select id="selectHistoryVersionPage" resultType="com.ruoyi.pmp.domain.vo.ApplicationHistoryVersionVo">
+        SELECT a.id,a.version,a.created_time,a.generated, u."userName" generatedName
+        FROM project_application a
+        LEFT JOIN sys_user u ON a.generated = u.id
+        WHERE (a.parent_version = #{parentVersionId} OR a.id = #{parentVersionId}) AND a.version_status = 0
+        ORDER BY a.created_time DESC
+        <if test="size != null and offset != null">
+            LIMIT #{size} OFFSET #{offset}
+        </if>
+
+    </select>
+    <select id="selectHistoryVersionCount" parameterType="String" resultType="Integer">
+        SELECT COUNT(*)
+        FROM project_application a
+                 LEFT JOIN sys_user u ON a.generated = u.id
+        WHERE (a.parent_version = #{parentVersionId} OR a.id = #{parentVersionId}) AND a.version_status = 0
+    </select>
+    <update id="updateApplication" parameterType="com.ruoyi.common.core.domain.entity.ApplicationEntity">
+        UPDATE project_application
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="logo != null">logo = #{logo},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="preApplication != null">pre_application = #{preApplication},</if>
+            <if test="generated != null">generated = #{generated},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="file != null">file = #{file},</if>
+            <if test="course != null">course = #{course},</if>
+            <if test="parentVersion != null">parent_version = #{parentVersion},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="versionStatus != null">version_status = #{versionStatus},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+
+
+</mapper>

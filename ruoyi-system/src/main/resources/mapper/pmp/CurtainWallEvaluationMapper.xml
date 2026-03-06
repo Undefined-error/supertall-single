@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.CurtainWallEvaluationMapper">
+
+    <resultMap type="com.ruoyi.pmp.domain.vo.CurtainWallWebVo" id="curtainWallWebResult">
+        <result property="name"    column="name"    />
+        <result property="evaluate"    column="evaluate"    />
+        <result property="fileKeys"    column="file_keys"    />
+        <result property="projectId" column="project_id"/>
+        <result property="failSamples" column="fail_samples"/>
+        <result property="numberOfSamples" column="number_of_samples"/>
+        <result property="trueRate" column="true_rate"/>
+        <result property="weight" column="weight"/>
+    </resultMap>
+
+
+    <select id="selectOneListWebVo" resultMap="curtainWallWebResult">
+        select  a.name as name , b.overall_evaluation as evaluate  , b.file_keys ,b.project_id , b.true_rate,b.number_of_samples,b. fail_samples,b.weight
+        from curtain_wall_evaluation a
+        inner join curtain_wall_value b on a.id = b.evaluation_id
+        where a.name = '整体评价' order by a.id asc
+    </select>
+
+    <select id="selectTowListWebVo" resultMap="curtainWallWebResult">
+        select  a.name as name , b.overall_evaluation as evaluate  , b.file_keys ,b.project_id ,b.true_rate,b.number_of_samples,b. fail_samples,b.weight
+        from curtain_wall_evaluation a
+        inner join curtain_wall_value b on a.id = b.evaluation_id
+        where a.parent_id != 0 order by a.id asc
+    </select>
+
+</mapper>

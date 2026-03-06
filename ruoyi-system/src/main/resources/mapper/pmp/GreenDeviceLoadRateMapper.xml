@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.GreenDeviceLoadRateMapper">
+    
+    <resultMap type="GreenDeviceLoadRate" id="GreenDeviceLoadRateResult">
+        <result property="time"    column="time"    />
+        <result property="chiller"    column="chiller"    />
+        <result property="coolingWaterPump"    column="cooling_water_pump"    />
+        <result property="coolingTower"    column="cooling_tower"    />
+        <result property="chilledWaterPump"    column="chilled_water_pump"    />
+        <result property="airConditioningUnit"    column="air_conditioning_unit"    />
+        <result property="freshAirUnit"    column="fresh_air_unit"    />
+        <result property="exhaustUnit"    column="exhaust_unit"    />
+        <result property="instructions"    column="instructions"    />
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="projectName"    column="project_name"    />
+    </resultMap>
+
+    <sql id="selectGreenDeviceLoadRateVo">
+        select time, chiller, cooling_water_pump, cooling_tower, chilled_water_pump, air_conditioning_unit, 
+fresh_air_unit, exhaust_unit, instructions, id, project_id, project_name from green_device_load_rate
+    </sql>
+
+    <select id="selectGreenDeviceLoadRateList" parameterType="GreenDeviceLoadRate" resultMap="GreenDeviceLoadRateResult">
+        <include refid="selectGreenDeviceLoadRateVo"/>
+        <where>  
+            <if test="time != null  and time != ''"> and time = #{time}</if>
+            <if test="chiller != null "> and chiller = #{chiller}</if>
+            <if test="coolingWaterPump != null "> and cooling_water_pump = #{coolingWaterPump}</if>
+            <if test="coolingTower != null "> and cooling_tower = #{coolingTower}</if>
+            <if test="chilledWaterPump != null "> and chilled_water_pump = #{chilledWaterPump}</if>
+            <if test="airConditioningUnit != null "> and air_conditioning_unit = #{airConditioningUnit}</if>
+            <if test="exhaustUnit != null "> and exhaust_unit = #{exhaustUnit}</if>
+            <if test="instructions != null  and instructions != ''"> and instructions = #{instructions}</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat(concat('%', #{projectName}), '%')</if>
+        </where>
+        order by id desc
+    </select>
+    
+    <select id="selectGreenDeviceLoadRateById" parameterType="Long" resultMap="GreenDeviceLoadRateResult">
+        <include refid="selectGreenDeviceLoadRateVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertGreenDeviceLoadRate" parameterType="GreenDeviceLoadRate">
+        insert into green_device_load_rate
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="time != null">time,</if>
+            <if test="chiller != null">chiller,</if>
+            <if test="coolingWaterPump != null">cooling_water_pump,</if>
+            <if test="coolingTower != null">cooling_tower,</if>
+            <if test="chilledWaterPump != null">chilled_water_pump,</if>
+            <if test="airConditioningUnit != null">air_conditioning_unit,</if>
+            <if test="freshAirUnit != null">fresh_air_unit,</if>
+            <if test="exhaustUnit != null">exhaust_unit,</if>
+            <if test="instructions != null">instructions,</if>
+            <if test="id != null">id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="projectName != null">project_name,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="time != null">#{time},</if>
+            <if test="chiller != null">#{chiller},</if>
+            <if test="coolingWaterPump != null">#{coolingWaterPump},</if>
+            <if test="coolingTower != null">#{coolingTower},</if>
+            <if test="chilledWaterPump != null">#{chilledWaterPump},</if>
+            <if test="airConditioningUnit != null">#{airConditioningUnit},</if>
+            <if test="freshAirUnit != null">#{freshAirUnit},</if>
+            <if test="exhaustUnit != null">#{exhaustUnit},</if>
+            <if test="instructions != null">#{instructions},</if>
+            <if test="id != null">#{id},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="projectName != null">#{projectName},</if>
+         </trim>
+    </insert>
+
+    <update id="updateGreenDeviceLoadRate" parameterType="GreenDeviceLoadRate">
+        update green_device_load_rate
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="time != null">time = #{time},</if>
+            <if test="chiller != null">chiller = #{chiller},</if>
+            <if test="coolingWaterPump != null">cooling_water_pump = #{coolingWaterPump},</if>
+            <if test="coolingTower != null">cooling_tower = #{coolingTower},</if>
+            <if test="chilledWaterPump != null">chilled_water_pump = #{chilledWaterPump},</if>
+            <if test="airConditioningUnit != null">air_conditioning_unit = #{airConditioningUnit},</if>
+            <if test="freshAirUnit != null">fresh_air_unit = #{freshAirUnit},</if>
+            <if test="exhaustUnit != null">exhaust_unit = #{exhaustUnit},</if>
+            <if test="instructions != null">instructions = #{instructions},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="projectName != null">project_name = #{projectName},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteGreenDeviceLoadRateById" parameterType="Long">
+        delete from green_device_load_rate where id = #{id}
+    </delete>
+
+    <delete id="deleteGreenDeviceLoadRateByIds" parameterType="String">
+        delete from green_device_load_rate where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

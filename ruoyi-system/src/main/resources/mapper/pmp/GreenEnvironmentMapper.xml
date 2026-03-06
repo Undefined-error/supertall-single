@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pmp.mapper.GreenEnvironmentMapper">
+    
+    <resultMap type="GreenEnvironment" id="GreenEnvironmentResult">
+        <result property="time"    column="time"    />
+        <result property="outHumidity"    column="out_humidity"    />
+        <result property="outTemperature"    column="out_temperature"    />
+        <result property="outCo2"    column="out_co2"    />
+        <result property="inHumidity"    column="in_humidity"    />
+        <result property="inTemperature"    column="in_temperature"    />
+        <result property="inCo2"    column="in_co2"    />
+        <result property="outEnthalpy"    column="out_enthalpy"    />
+        <result property="inEnthalpy"    column="in_enthalpy"    />
+        <result property="instructions"    column="instructions"    />
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="projectName"    column="project_name"    />
+    </resultMap>
+
+    <sql id="selectGreenEnvironmentVo">
+        select time, out_humidity, out_temperature, out_co2, in_humidity, in_temperature, in_co2, out_enthalpy, in_enthalpy, instructions, id, project_id, project_name from green_environment
+    </sql>
+
+    <select id="selectGreenEnvironmentList" parameterType="GreenEnvironment" resultMap="GreenEnvironmentResult">
+        <include refid="selectGreenEnvironmentVo"/>
+        <where>  
+            <if test="time != null  and time != ''"> and time = #{time}</if>
+            <if test="outHumidity != null "> and out_humidity = #{outHumidity}</if>
+            <if test="outTemperature != null "> and out_temperature = #{outTemperature}</if>
+            <if test="outCo2 != null "> and out_co2 = #{outCo2}</if>
+            <if test="inHumidity != null  and inHumidity != ''"> and in_humidity = #{inHumidity}</if>
+            <if test="inTemperature != null  and inTemperature != ''"> and in_temperature = #{inTemperature}</if>
+            <if test="inCo2 != null  and inCo2 != ''"> and in_co2 = #{inCo2}</if>
+            <if test="outEnthalpy != null "> and out_enthalpy = #{outEnthalpy}</if>
+            <if test="inEnthalpy != null "> and in_enthalpy = #{inEnthalpy}</if>
+            <if test="instructions != null  and instructions != ''"> and instructions = #{instructions}</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat(concat('%', #{projectName}), '%')</if>
+        </where>
+        order by id desc
+    </select>
+    
+    <select id="selectGreenEnvironmentById" parameterType="Long" resultMap="GreenEnvironmentResult">
+        <include refid="selectGreenEnvironmentVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertGreenEnvironment" parameterType="GreenEnvironment">
+        insert into green_environment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="time != null">time,</if>
+            <if test="outHumidity != null">out_humidity,</if>
+            <if test="outTemperature != null">out_temperature,</if>
+            <if test="outCo2 != null">out_co2,</if>
+            <if test="inHumidity != null">in_humidity,</if>
+            <if test="inTemperature != null">in_temperature,</if>
+            <if test="inCo2 != null">in_co2,</if>
+            <if test="outEnthalpy != null">out_enthalpy,</if>
+            <if test="inEnthalpy != null">in_enthalpy,</if>
+            <if test="instructions != null">instructions,</if>
+            <if test="id != null">id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="projectName != null">project_name,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="time != null">#{time},</if>
+            <if test="outHumidity != null">#{outHumidity},</if>
+            <if test="outTemperature != null">#{outTemperature},</if>
+            <if test="outCo2 != null">#{outCo2},</if>
+            <if test="inHumidity != null">#{inHumidity},</if>
+            <if test="inTemperature != null">#{inTemperature},</if>
+            <if test="inCo2 != null">#{inCo2},</if>
+            <if test="outEnthalpy != null">#{outEnthalpy},</if>
+            <if test="inEnthalpy != null">#{inEnthalpy},</if>
+            <if test="instructions != null">#{instructions},</if>
+            <if test="id != null">#{id},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="projectName != null">#{projectName},</if>
+         </trim>
+    </insert>
+
+    <update id="updateGreenEnvironment" parameterType="GreenEnvironment">
+        update green_environment
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="time != null">time = #{time},</if>
+            <if test="outHumidity != null">out_humidity = #{outHumidity},</if>
+            <if test="outTemperature != null">out_temperature = #{outTemperature},</if>
+            <if test="outCo2 != null">out_co2 = #{outCo2},</if>
+            <if test="inHumidity != null">in_humidity = #{inHumidity},</if>
+            <if test="inTemperature != null">in_temperature = #{inTemperature},</if>
+            <if test="inCo2 != null">in_co2 = #{inCo2},</if>
+            <if test="outEnthalpy != null">out_enthalpy = #{outEnthalpy},</if>
+            <if test="inEnthalpy != null">in_enthalpy = #{inEnthalpy},</if>
+            <if test="instructions != null">instructions = #{instructions},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="projectName != null">project_name = #{projectName},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteGreenEnvironmentById" parameterType="Long">
+        delete from green_environment where id = #{id}
+    </delete>
+
+    <delete id="deleteGreenEnvironmentByIds" parameterType="String">
+        delete from green_environment where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
